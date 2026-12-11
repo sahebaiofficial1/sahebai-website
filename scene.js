@@ -789,6 +789,15 @@ export function initCinematicScene(container) {
 
     camera.aspect = width / height;
 
+    // phone (portrait): globe ne vache rakho, thodo door
+    if (camera.aspect < 0.9) {
+      globeGroup.position.x = 0;
+      camera.position.z = 8.2;
+    } else {
+      globeGroup.position.x = 1.35;
+      camera.position.z = 7.5;
+    }
+
     camera.updateProjectionMatrix();
 
     renderer.setSize(width, height);
@@ -797,6 +806,8 @@ export function initCinematicScene(container) {
       Math.min(window.devicePixelRatio, 1.7)
     );
   }
+
+  resizeScene();
 
   window.addEventListener("resize", resizeScene);
 

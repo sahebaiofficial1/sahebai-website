@@ -23,6 +23,7 @@ app.innerHTML = `
     <nav class="nav-links" id="primary-navigation">
       <a href="#home" class="active">Home</a>
       <a href="#features">Features</a>
+      <a href="#live">Try App</a>
       <a href="#plans">Plans</a>
       <a href="#about">About</a>
       <a href="#contact">Contact</a>
@@ -150,7 +151,7 @@ app.innerHTML = `
 
       <div class="features-grid">
 
-        <article class="feature-card">
+        <a class="feature-card" href="https://sahebai-app.vercel.app" target="_blank" rel="noopener">
           <div class="feature-icon">✦</div>
           <span class="feature-number">01 / LEARN</span>
           <h3>Personal AI Teacher</h3>
@@ -159,9 +160,9 @@ app.innerHTML = `
             in Gujarati, Hindi and English.
           </p>
           <span class="feature-arrow">↗</span>
-        </article>
+        </a>
 
-        <article class="feature-card">
+        <a class="feature-card" href="https://sahebai-app.vercel.app" target="_blank" rel="noopener">
           <div class="feature-icon">◈</div>
           <span class="feature-number">02 / UNDERSTAND</span>
           <h3>Smart Notes</h3>
@@ -170,9 +171,9 @@ app.innerHTML = `
             summaries, mind maps and flashcards.
           </p>
           <span class="feature-arrow">↗</span>
-        </article>
+        </a>
 
-        <article class="feature-card">
+        <a class="feature-card" href="https://sahebai-app.vercel.app" target="_blank" rel="noopener">
           <div class="feature-icon">◎</div>
           <span class="feature-number">03 / PRACTICE</span>
           <h3>AI Practice & Quiz</h3>
@@ -181,9 +182,9 @@ app.innerHTML = `
             quizzes and personalised learning activities.
           </p>
           <span class="feature-arrow">↗</span>
-        </article>
+        </a>
 
-        <article class="feature-card">
+        <a class="feature-card" href="https://sahebai-app.vercel.app" target="_blank" rel="noopener">
           <div class="feature-icon">⌁</div>
           <span class="feature-number">04 / IMPROVE</span>
           <h3>Smart Revision</h3>
@@ -192,9 +193,9 @@ app.innerHTML = `
             routine to improve learning and retention.
           </p>
           <span class="feature-arrow">↗</span>
-        </article>
+        </a>
 
-        <article class="feature-card">
+        <a class="feature-card" href="https://sahebai-app.vercel.app" target="_blank" rel="noopener">
           <div class="feature-icon">✧</div>
           <span class="feature-number">05 / ACHIEVE</span>
           <h3>AI Study Planner</h3>
@@ -203,9 +204,9 @@ app.innerHTML = `
             goals, subjects and available time.
           </p>
           <span class="feature-arrow">↗</span>
-        </article>
+        </a>
 
-        <article class="feature-card">
+        <a class="feature-card" href="https://sahebai-app.vercel.app" target="_blank" rel="noopener">
           <div class="feature-icon">⌬</div>
           <span class="feature-number">06 / EVALUATE</span>
           <h3>AI Mock Test Evaluator</h3>
@@ -214,12 +215,25 @@ app.innerHTML = `
             understand mistakes and identify improvement areas.
           </p>
           <span class="feature-arrow">↗</span>
-        </article>
+        </a>
 
       </div>
 
     </section>
 
+
+    <!-- LIVE DEMO -->
+    <section class="live-section" id="live">
+      <div class="section-heading">
+        <span class="section-eyebrow">TRY IT NOW</span>
+        <h2>SAHEB AI, <span class="gold-text">Live.</span></h2>
+        <p>The full app runs right here in your browser. Sign in and start learning — no download needed.</p>
+        <div class="contact-actions" style="margin-top:22px">
+          <a class="primary-button" href="https://sahebai-app.vercel.app" target="_blank" rel="noopener">Open Full App <span>↗</span></a>
+        </div>
+      </div>
+      <div class="phone-frame"><iframe src="https://sahebai-app.vercel.app" title="SAHEB AI app" loading="lazy"></iframe></div>
+    </section>
 
     <!-- PLANS SECTION -->
     <section class="plans-section" id="plans">
