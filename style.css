@@ -1492,3 +1492,18 @@ a.feature-card{display:block;text-decoration:none;color:inherit}
 .plans-section,.contact-section{padding:80px 18px}
 .hero-content{padding-top:40px}
 }
+
+/* ===== CINEMATIC FX (cinema.js) ===== */
+#fx-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 4;
+  mix-blend-mode: screen;
+  opacity: 0.72;
+}
+@media (max-width: 760px) {
+  #fx-canvas { opacity: 0.7; }
+}

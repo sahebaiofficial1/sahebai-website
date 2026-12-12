@@ -1,4 +1,5 @@
-import "./style_1.css";
+import "./style.css";
+import "./cinema.js";
 import { initCinematicScene } from "./scene.js";
 
 const app = document.querySelector("#app");
