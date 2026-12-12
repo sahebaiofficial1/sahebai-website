@@ -128,20 +128,79 @@ function initRibbons() {
     return t;
   })();
 
-  const cube = new THREE.Mesh(
-    new RoundedBoxGeometry(1.5, 1.5, 1.5, 5, 0.34),
-    new THREE.MeshPhysicalMaterial({
-      map: tex,
-      color: 0xffffff,
-      roughness: 0.28,
-      metalness: 0.15,
-      clearcoat: 1,
-      clearcoatRoughness: 0.15,
-      emissive: 0xffc24d,
-      emissiveMap: tex,
-      emissiveIntensity: 0.22
-    })
+  /* ---------- SAHEB robot ---------- */
+  const white = new THREE.MeshPhysicalMaterial({ color: 0xf1f5ff, roughness: 0.3, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.12 });
+  const goldM = new THREE.MeshPhysicalMaterial({ color: 0xf2b84a, roughness: 0.25, metalness: 0.7, clearcoat: 1, emissive: 0x6b3d00, emissiveIntensity: 0.4 });
+  const dark = new THREE.MeshPhysicalMaterial({ color: 0x050b1a, roughness: 0.08, metalness: 0.4, clearcoat: 1 });
+  const eyeM = new THREE.MeshBasicMaterial({ color: 0x7fe9ff });
+  const cube = new THREE.Group(); // (નામ જૂનું જ રાખ્યું છે: આખો robot)
+  const bodyG = new THREE.Group();
+  cube.add(bodyG);
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.46, 0.5, 8, 20), white);
+  body.position.y = -0.55;
+  bodyG.add(body);
+  const belt = new THREE.Mesh(new THREE.TorusGeometry(0.47, 0.035, 12, 40), goldM);
+  belt.rotation.x = Math.PI / 2;
+  belt.position.y = -0.38;
+  bodyG.add(belt);
+  const chest = new THREE.Mesh(new THREE.CircleGeometry(0.2, 32), new THREE.MeshBasicMaterial({ map: tex }));
+  chest.position.set(0, -0.62, 0.465);
+  bodyG.add(chest);
+  const chestRing = new THREE.Mesh(new THREE.TorusGeometry(0.205, 0.022, 10, 36), goldM);
+  chestRing.position.copy(chest.position);
+  bodyG.add(chestRing);
+  // head
+  const head = new THREE.Group();
+  head.position.y = 0.3;
+  bodyG.add(head);
+  head.add(new THREE.Mesh(new RoundedBoxGeometry(1.15, 0.9, 0.9, 6, 0.32), white));
+  const visor = new THREE.Mesh(new RoundedBoxGeometry(0.92, 0.52, 0.12, 5, 0.2), dark);
+  visor.position.set(0, 0.0, 0.42);
+  head.add(visor);
+  const eyes = new THREE.Group();
+  eyes.position.set(0, 0.0, 0.5);
+  head.add(eyes);
+  const eyeL = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.14, 4, 10), eyeM);
+  const eyeR = eyeL.clone();
+  eyeL.position.x = -0.22;
+  eyeR.position.x = 0.22;
+  eyes.add(eyeL, eyeR);
+  for (const sx of [-1, 1]) {
+    const ear = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.14, 24), goldM);
+    ear.rotation.z = Math.PI / 2;
+    ear.position.set(sx * 0.62, 0, 0);
+    head.add(ear);
+  }
+  const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.3, 10), white);
+  ant.position.y = 0.6;
+  head.add(ant);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.09, 20, 20), new THREE.MeshBasicMaterial({ color: 0xffd37a }));
+  bulb.position.y = 0.78;
+  head.add(bulb);
+  // arms
+  const mkArm = (sx) => {
+    const g = new THREE.Group();
+    g.position.set(sx * 0.6, -0.35, 0);
+    const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.4, 6, 12), white);
+    arm.position.y = -0.25;
+    g.add(arm);
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 16), goldM);
+    hand.position.y = -0.55;
+    g.add(hand);
+    bodyG.add(g);
+    return g;
+  };
+  const armL = mkArm(-1), armR = mkArm(1);
+  armL.rotation.z = 0.25;
+  armR.rotation.z = -0.25;
+  // jet glow
+  const jet = new THREE.Mesh(
+    new THREE.ConeGeometry(0.3, 0.6, 24, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0x6de1ff, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false })
   );
+  jet.rotation.x = Math.PI;
+  jet.position.y = -1.45;
+  bodyG.add(jet);
   cubeScene.add(cube);
   cubeScene.add(new THREE.AmbientLight(0xffffff, 0.9));
   const l1 = new THREE.PointLight(0x6de1ff, 60, 20);
@@ -232,13 +291,21 @@ function initRibbons() {
     const spread = mobile ? 0.85 : 3.15;
     cube.position.x += (sway * spread - cube.position.x) * Math.min(1, dt * 2.5);
     cube.position.y = Math.sin(t * 1.1) * 0.12 + Math.cos(scrollP * 9) * 0.55;
-    const sc = (mobile ? 0.4 : 0.62) * (0.4 + 0.6 * show);
+    const sc = (mobile ? 0.36 : 0.56) * (0.4 + 0.6 * show);
     cube.scale.setScalar(sc);
-    spin += Math.max(-0.2, Math.min(0.2, vel * 0.0015));
-    cube.rotation.y += (0.35 + spin * 0.4) * dt;
-    cube.rotation.x = 0.4 + Math.sin(t * 0.6) * 0.18 + (mouse.y - 0.5) * 0.4;
-    cube.rotation.z = Math.sin(t * 0.4) * 0.08;
-    spin *= 0.97;
+    const dir = Math.sign(sway) || 1;
+    cube.rotation.y += ((-dir * 0.45 + (mouse.x - 0.5) * 0.5) - cube.rotation.y) * Math.min(1, dt * 3);
+    cube.rotation.z += ((-Math.max(-1, Math.min(1, vel * 0.01)) * 0.25) - cube.rotation.z) * Math.min(1, dt * 4);
+    head.rotation.y = (mouse.x - 0.5) * 0.9 - cube.rotation.y * 0.4;
+    head.rotation.x = -(mouse.y - 0.5) * 0.5;
+    const blink = (t % 3.4) > 3.28 ? 0.1 : 1;
+    eyes.scale.y += (blink - eyes.scale.y) * 0.5;
+    armR.rotation.z = -0.25 - (0.9 + Math.sin(t * 7) * 0.35) * (0.5 + 0.5 * Math.sin(t * 0.8 - 1));
+    armL.rotation.z = 0.25 + Math.sin(t * 1.3) * 0.08;
+    bodyG.position.y = Math.sin(t * 2) * 0.06;
+    bulb.scale.setScalar(1 + 0.25 * Math.sin(t * 5));
+    jet.scale.y = 1 + 0.25 * Math.sin(t * 9);
+    spin = 0;
     halo.position.copy(cube.position);
     halo.material.opacity = show;
     cube.visible = show > 0.01;
