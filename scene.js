@@ -789,10 +789,11 @@ export function initCinematicScene(container) {
 
     camera.aspect = width / height;
 
-    // phone (portrait): globe ne vache rakho, thodo door
-    if (camera.aspect < 0.9) {
+    // phone / tablet: globe bilkul vache, rings pura screen ma samay (kapay nahi)
+    if (window.innerWidth <= 900 || camera.aspect < 1) {
       globeGroup.position.x = 0;
-      camera.position.z = 8.2;
+      const half = Math.tan((camera.fov * Math.PI) / 360);
+      camera.position.z = Math.max(7.4, 2.95 / (half * Math.min(1, camera.aspect)));
     } else {
       globeGroup.position.x = 1.35;
       camera.position.z = 7.5;
