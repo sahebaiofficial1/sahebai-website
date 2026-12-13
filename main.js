@@ -1,4 +1,5 @@
 import "./style.css";
+import "./cinema.js";
 import { initCinematicScene } from "./scene.js";
 
 const app = document.querySelector("#app");
@@ -24,7 +25,6 @@ app.innerHTML = `
       <a href="#home" class="active">Home</a>
       <a href="#features">Features</a>
       <a href="#live">Try App</a>
-      <a href="#getapp">Get App</a>
       <a href="#plans">Plans</a>
       <a href="#about">About</a>
       <a href="#contact">Contact</a>
@@ -234,39 +234,6 @@ app.innerHTML = `
         </div>
       </div>
       <div class="phone-frame"><iframe src="https://sahebai-app.vercel.app" title="SAHEB AI app" loading="lazy"></iframe></div>
-    </section>
-
-    <!-- GET THE APP -->
-    <section class="getapp-section" id="getapp">
-      <div class="section-heading">
-        <span class="section-eyebrow">GET THE APP</span>
-        <h2>Learn on <span class="gold-text">any phone.</span></h2>
-        <p>SAHEB AI works on Android and iPhone. Pick your phone and get started in under a minute.</p>
-      </div>
-      <div class="getapp-grid">
-        <div class="getapp-card">
-          <div class="getapp-ic">🤖</div>
-          <h3>Android</h3>
-          <p>The SAHEB AI Android app is coming soon on Google Play. Until then, install it from your browser:</p>
-          <ol>
-            <li>Open the app in <b>Chrome</b>.</li>
-            <li>Tap the <b>⋮ menu</b> (top right).</li>
-            <li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li>
-          </ol>
-          <span class="getapp-soon">Google Play · Coming Soon 🚀</span>
-        </div>
-        <div class="getapp-card">
-          <div class="getapp-ic">🍎</div>
-          <h3>iPhone</h3>
-          <p>The App Store version is coming soon. Until then, add SAHEB AI to your Home Screen. It opens like a normal app:</p>
-          <ol>
-            <li>Open the app in <b>Safari</b>.</li>
-            <li>Tap the <b>Share</b> button (square with an arrow).</li>
-            <li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
-          </ol>
-          <span class="getapp-soon">App Store · Coming Soon 🚀</span>
-        </div>
-      </div>
     </section>
 
     <!-- PLANS SECTION -->
