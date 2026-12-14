@@ -248,7 +248,8 @@ app.innerHTML = `
         </div>
       </div>
       <div class="plans-grid" id="plans-grid"></div>
-      <p class="plans-note">Day passes: Basic ₹15 · Plus ₹21 · Pro ₹31 · Pro Max ₹51 · Platinum ₹100. Prices include GST. Online payment is launching soon.</p>
+      <div class="plan-dots" id="plan-dots"></div>
+      <p class="plans-note">Prices include GST. Online payment is launching soon.</p>
     </section>
 
     <!-- ABOUT SECTION -->
@@ -685,11 +686,11 @@ console.log("SAHEB AI website initialized successfully.");
 // ==========================================
 const PLANS = [
   { n: "Free", m: 0, y: 0, f: ["3 questions per day", "1 Quiz / Tools credit", "Friends & Ranks"], tag: "Start here" },
-  { n: "Basic", m: 149, y: 1699, f: ["25 questions / day", "8 study tools / day", "2 PDF tools / day"] },
-  { n: "Plus", m: 299, y: 3499, f: ["50 questions / day", "20 study tools / day", "3 PDF + 2 Live Class / day"] },
-  { n: "Pro", m: 599, y: 7099, f: ["100 questions / day", "45 study tools / day", "6 PDF + 3 Live Class / day"], tag: "Popular" },
-  { n: "Pro Max", m: 749, y: 8899, f: ["130 questions / day", "55 study tools / day", "8 PDF + 5 Live Class / day"] },
-  { n: "Platinum", m: 999, y: 11899, f: ["160 questions / day", "70 study tools / day", "11 PDF + 8 Live Class / day", "Friends chat & Battle"], tag: "Best" }
+  { n: "Basic", d: 15, m: 149, y: 1699, f: ["25 questions / day", "8 study tools / day", "2 PDF tools / day"] },
+  { n: "Plus", d: 21, m: 299, y: 3499, f: ["50 questions / day", "20 study tools / day", "3 PDF + 2 Live Class / day"] },
+  { n: "Pro", d: 31, m: 599, y: 7099, f: ["100 questions / day", "45 study tools / day", "6 PDF + 3 Live Class / day"], tag: "Popular" },
+  { n: "Pro Max", d: 51, m: 749, y: 8899, f: ["130 questions / day", "55 study tools / day", "8 PDF + 5 Live Class / day"] },
+  { n: "Platinum", d: 100, m: 999, y: 11899, f: ["160 questions / day", "70 study tools / day", "11 PDF + 8 Live Class / day", "Friends chat & Battle"], tag: "Best" }
 ];
 function renderPlans(per) {
   const g = document.querySelector("#plans-grid");
@@ -700,15 +701,74 @@ function renderPlans(per) {
       ${p.tag ? `<span class="plan-tag">${p.tag}</span>` : ""}
       <h3>${p.n}</h3>
       <div class="plan-price">${price ? "₹" + price.toLocaleString("en-IN") : "Free"}<small>${price ? (per === "y" ? " / year" : " / month") : ""}</small></div>
+      <div class="plan-day">${p.d ? `1 day pass <b>₹${p.d}</b>` : "No payment needed"}</div>
       <ul>${p.f.map((x) => `<li>${x}</li>`).join("")}</ul>
       <a class="plan-btn" href="${p.m ? "#contact" : "https://sahebai-app.vercel.app"}">${p.m ? "Coming soon" : "Start free"}</a>
     </article>`;
   }).join("");
 }
 renderPlans("m");
+const planSlider = startPlanSlider();
 document.querySelectorAll(".pt-btn").forEach((b) => {
   b.addEventListener("click", () => {
     document.querySelectorAll(".pt-btn").forEach((x) => x.classList.toggle("active", x === b));
     renderPlans(b.dataset.per);
+    planSlider.refresh();
   });
 });
+
+// Auto-sliding plan carousel
+function startPlanSlider() {
+  const track = document.querySelector("#plans-grid");
+  const dots = document.querySelector("#plan-dots");
+  let index = 0, timer = null, resume = null, visible = false, held = false;
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const cards = () => [...track.children];
+
+  function mark() {
+    cards().forEach((c, i) => c.classList.toggle("is-active", i === index));
+    [...dots.children].forEach((d, i) => d.classList.toggle("active", i === index));
+  }
+  function go(i) {
+    const list = cards();
+    index = (i + list.length) % list.length;
+    const c = list[index];
+    track.scrollTo({ left: c.offsetLeft - (track.clientWidth - c.offsetWidth) / 2, behavior: calm ? "auto" : "smooth" });
+    mark();
+  }
+  function stop() { clearInterval(timer); timer = null; }
+  function play() {
+    stop();
+    if (visible && !held && !calm) timer = setInterval(() => go(index + 1), 3200);
+  }
+  function hold() { held = true; clearTimeout(resume); stop(); }
+  function release() { clearTimeout(resume); resume = setTimeout(() => { held = false; play(); }, 4000); }
+
+  // Keep the dot and highlight in step when the visitor swipes.
+  let settle = null;
+  track.addEventListener("scroll", () => {
+    clearTimeout(settle);
+    settle = setTimeout(() => {
+      const mid = track.scrollLeft + track.clientWidth / 2;
+      const gap = (c) => Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid);
+      const list = cards();
+      index = list.indexOf(list.reduce((a, b) => (gap(b) < gap(a) ? b : a)));
+      mark();
+    }, 120);
+  }, { passive: true });
+
+  ["pointerdown", "touchstart", "mouseenter"].forEach((e) => track.addEventListener(e, hold, { passive: true }));
+  ["pointerup", "pointercancel", "touchend", "mouseleave"].forEach((e) => track.addEventListener(e, release, { passive: true }));
+
+  cards().forEach((_, i) => {
+    const dot = document.createElement("button");
+    dot.type = "button";
+    dot.setAttribute("aria-label", `Plan ${i + 1}`);
+    dot.addEventListener("click", () => { go(i); hold(); release(); });
+    dots.appendChild(dot);
+  });
+
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; play(); }, { threshold: 0.25 }).observe(track);
+  mark();
+  return { refresh: () => { mark(); play(); } };
+}
