@@ -1,4 +1,5 @@
 import "./style.css";
+import "./cinema.js";
 import { initCinematicScene } from "./scene.js";
 
 const app = document.querySelector("#app");
@@ -24,7 +25,6 @@ app.innerHTML = `
       <a href="#home" class="active">Home</a>
       <a href="#features">Features</a>
       <a href="#live">Try App</a>
-      <a href="#getapp">Get App</a>
       <a href="#plans">Plans</a>
       <a href="#about">About</a>
       <a href="#contact">Contact</a>
@@ -236,52 +236,16 @@ app.innerHTML = `
       <div class="phone-frame"><iframe src="https://sahebai-app.vercel.app" title="SAHEB AI app" loading="lazy"></iframe></div>
     </section>
 
-    <!-- GET THE APP -->
-    <section class="getapp-section" id="getapp">
-      <div class="section-heading">
-        <span class="section-eyebrow">GET THE APP</span>
-        <h2>Learn on <span class="gold-text">any phone.</span></h2>
-        <p>SAHEB AI works on Android and iPhone. Pick your phone and get started in under a minute.</p>
-      </div>
-      <div class="getapp-grid">
-        <div class="getapp-card">
-          <div class="getapp-ic">🤖</div>
-          <h3>Android</h3>
-          <p>The SAHEB AI Android app is coming soon on Google Play. Until then, install it from your browser:</p>
-          <ol>
-            <li>Open the app in <b>Chrome</b>.</li>
-            <li>Tap the <b>⋮ menu</b> (top right).</li>
-            <li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li>
-          </ol>
-          <span class="getapp-soon">Google Play · Coming Soon 🚀</span>
-        </div>
-        <div class="getapp-card">
-          <div class="getapp-ic">🍎</div>
-          <h3>iPhone</h3>
-          <p>The App Store version is coming soon. Until then, add SAHEB AI to your Home Screen. It opens like a normal app:</p>
-          <ol>
-            <li>Open the app in <b>Safari</b>.</li>
-            <li>Tap the <b>Share</b> button (square with an arrow).</li>
-            <li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
-          </ol>
-          <span class="getapp-soon">App Store · Coming Soon 🚀</span>
-        </div>
-      </div>
-    </section>
-
     <!-- PLANS SECTION -->
     <section class="plans-section" id="plans">
       <div class="section-heading">
         <span class="section-eyebrow">PLANS</span>
         <h2>Choose Your <span class="gold-text">SAHEB.</span></h2>
         <p>Start free. Upgrade when you want more AI power.</p>
-        <div class="plan-toggle" role="tablist" aria-label="Billing period">
-          <button type="button" class="pt-btn active" data-per="m">Monthly</button>
-          <button type="button" class="pt-btn" data-per="y">Yearly</button>
-        </div>
+        
       </div>
       <div class="plans-grid" id="plans-grid"></div>
-      <p class="plans-note">Day passes: Basic ₹15 · Plus ₹21 · Pro ₹31 · Pro Max ₹51 · Platinum ₹100. Prices include GST. Online payment is launching soon.</p>
+      <p class="plans-note">Tap a plan to buy. Prices include GST.</p>
     </section>
 
     <!-- ABOUT SECTION -->
@@ -355,7 +319,7 @@ app.innerHTML = `
 
     <p>શાળાથી સફળતા સુધી</p>
 
-    <div class="footer-links"><a href="/privacy.html">Privacy Policy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refund &amp; Cancellation</a><a href="/shipping.html">Delivery</a><a href="/contact.html">Contact</a></div>
+    <div class="footer-links"><a href="/privacy.html">Privacy Policy</a><a href="/terms.html">Terms</a><a href="#contact">Contact</a></div>
     <span>
       © ${new Date().getFullYear()} SAHEB AI. All rights reserved.
     </span>
@@ -718,30 +682,93 @@ console.log("SAHEB AI website initialized successfully.");
 // ==========================================
 const PLANS = [
   { n: "Free", m: 0, y: 0, f: ["3 questions per day", "1 Quiz / Tools credit", "Friends & Ranks"], tag: "Start here" },
-  { n: "Basic", m: 149, y: 1699, f: ["25 questions / day", "8 study tools / day", "2 PDF tools / day"] },
-  { n: "Plus", m: 299, y: 3499, f: ["50 questions / day", "20 study tools / day", "3 PDF + 2 Live Class / day"] },
-  { n: "Pro", m: 599, y: 7099, f: ["100 questions / day", "45 study tools / day", "6 PDF + 3 Live Class / day"], tag: "Popular" },
-  { n: "Pro Max", m: 749, y: 8899, f: ["130 questions / day", "55 study tools / day", "8 PDF + 5 Live Class / day"] },
-  { n: "Platinum", m: 999, y: 11899, f: ["160 questions / day", "70 study tools / day", "11 PDF + 8 Live Class / day", "Friends chat & Battle"], tag: "Best" }
+  { n: "Basic", d: 15, m: 149, y: 1699, f: ["25 questions / day", "8 study tools / day", "2 PDF tools / day"] },
+  { n: "Plus", d: 21, m: 299, y: 3499, f: ["50 questions / day", "20 study tools / day", "3 PDF + 2 Live Class / day"] },
+  { n: "Pro", d: 31, m: 599, y: 7099, f: ["100 questions / day", "45 study tools / day", "6 PDF + 3 Live Class / day"], tag: "Popular" },
+  { n: "Pro Max", d: 51, m: 749, y: 8899, f: ["130 questions / day", "55 study tools / day", "8 PDF + 5 Live Class / day"] },
+  { n: "Platinum", d: 100, m: 999, y: 11899, f: ["160 questions / day", "70 study tools / day", "11 PDF + 8 Live Class / day", "Friends chat & Battle"], tag: "Best" }
 ];
-function renderPlans(per) {
-  const g = document.querySelector("#plans-grid");
-  if (!g) return;
-  g.innerHTML = PLANS.map((p) => {
-    const price = per === "y" ? p.y : p.m;
-    return `<article class="plan-card${p.tag === "Popular" ? " plan-hot" : ""}">
-      ${p.tag ? `<span class="plan-tag">${p.tag}</span>` : ""}
-      <h3>${p.n}</h3>
-      <div class="plan-price">${price ? "₹" + price.toLocaleString("en-IN") : "Free"}<small>${price ? (per === "y" ? " / year" : " / month") : ""}</small></div>
-      <ul>${p.f.map((x) => `<li>${x}</li>`).join("")}</ul>
-      <a class="plan-btn" href="${p.m ? "#contact" : "https://sahebai-app.vercel.app"}">${p.m ? "Coming soon" : "Start free"}</a>
-    </article>`;
-  }).join("");
+// Put your merchant UPI ID here (example: "sahebai@okbiz"). Empty = "coming soon".
+const UPI_ID = "";
+const PERIODS = [
+  { k: "d", label: "1 Day", unit: " / 1 day pass" },
+  { k: "m", label: "Month", unit: " / month" },
+  { k: "y", label: "Year", unit: " / year" }
+];
+const rupees = (v) => "₹" + v.toLocaleString("en-IN");
+
+function openPayment(plan, period) {
+  const amount = plan[period.k];
+  const title = `SAHEB AI ${plan.n} - ${period.label}`;
+  const box = document.createElement("dialog");
+  box.className = "pay-box";
+  const link = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent("SAHEB AI")}&am=${amount}&cu=INR&tn=${encodeURIComponent(title)}`;
+  box.innerHTML = `<h3>${plan.n} · ${period.label}</h3>
+    <div class="plan-price">${rupees(amount)}</div>
+    ${UPI_ID
+      ? `<a class="primary-button" href="${link}">Pay with UPI <span>↗</span></a>
+         <p>On a computer, send the amount to UPI ID <b>${UPI_ID}</b>.<br>After paying, email the transaction ID and your registered mobile number to sahebaiofficial1@gmail.com to activate your plan.</p>`
+      : `<p>Online payment is launching soon.<br>Write to sahebaiofficial1@gmail.com for this plan.</p>`}
+    <button type="button" class="pay-close">Close</button>`;
+  document.body.appendChild(box);
+  box.querySelector(".pay-close").addEventListener("click", () => box.close());
+  box.addEventListener("click", (e) => { if (e.target === box) box.close(); });
+  box.addEventListener("close", () => box.remove());
+  box.showModal();
 }
-renderPlans("m");
-document.querySelectorAll(".pt-btn").forEach((b) => {
-  b.addEventListener("click", () => {
-    document.querySelectorAll(".pt-btn").forEach((x) => x.classList.toggle("active", x === b));
-    renderPlans(b.dataset.per);
+
+(function renderPlans() {
+  const grid = document.querySelector("#plans-grid");
+  if (!grid) return;
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const cards = [];
+  // One shared period: every card always shows the same one (1 Day / Month / Year).
+  let now = 0, pausedUntil = 0;
+
+  function show(i) {
+    now = i;
+    cards.forEach(({ plan, track, tabs, buy }) => {
+      track.style.transform = `translateX(-${i * 100}%)`;
+      tabs.forEach((t, n) => t.classList.toggle("active", n === i));
+      buy.textContent = `Buy ${PERIODS[i].label} · ${rupees(plan[PERIODS[i].k])}`;
+    });
+  }
+
+  PLANS.forEach((plan) => {
+    const card = document.createElement("article");
+    card.className = "plan-card" + (plan.tag === "Popular" ? " plan-hot" : "") + (plan.m ? " plan-click" : "");
+    const price = plan.m
+      ? `<div class="price-window"><div class="price-track">${PERIODS.map((x) => `<div class="plan-price">${rupees(plan[x.k])}<small>${x.unit}</small></div>`).join("")}</div></div>
+         <div class="period-tabs">${PERIODS.map((x, i) => `<button type="button" data-i="${i}">${x.label}</button>`).join("")}</div>`
+      : `<div class="plan-price">Free</div>`;
+    card.innerHTML = `${plan.tag ? `<span class="plan-tag">${plan.tag}</span>` : ""}
+      <h3>${plan.n}</h3>${price}
+      <ul>${plan.f.map((x) => `<li>${x}</li>`).join("")}</ul>
+      ${plan.m ? `<button type="button" class="plan-btn"></button>` : `<a class="plan-btn" href="https://sahebai-app.vercel.app">Start free</a>`}`;
+    grid.appendChild(card);
+    if (!plan.m) return;
+
+    cards.push({
+      plan,
+      track: card.querySelector(".price-track"),
+      tabs: [...card.querySelectorAll(".period-tabs button")],
+      buy: card.querySelector("button.plan-btn")
+    });
+    card.addEventListener("click", (e) => {
+      const tab = e.target.closest(".period-tabs button");
+      // A manual choice stays for a while before the automatic change starts again.
+      if (tab) { show(Number(tab.dataset.i)); pausedUntil = Date.now() + 10000; return; }
+      openPayment(plan, PERIODS[now]);
+    });
   });
-});
+  show(0);
+
+  // Hold still while the visitor is pointing at the plans.
+  grid.addEventListener("pointerdown", () => { pausedUntil = Math.max(pausedUntil, Date.now() + 5000); });
+  grid.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "mouse") pausedUntil = Math.max(pausedUntil, Date.now() + 3000);
+  });
+  if (!calm) setInterval(() => {
+    if (Date.now() > pausedUntil && !document.querySelector(".pay-box")) show((now + 1) % PERIODS.length);
+  }, 2500);
+})();
