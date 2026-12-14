@@ -1512,14 +1512,18 @@ a.feature-card{display:block;text-decoration:none;color:inherit}
 html { overflow-x: hidden; }
 .hero { overflow: hidden; }
 
-/* Plans slider */
-.plans-grid{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;position:relative;padding:24px calc(50% - 135px) 28px;scrollbar-width:none;margin-top:24px}
-.plans-grid::-webkit-scrollbar{display:none}
-.plans-grid .plan-card{flex:0 0 270px;max-width:80vw;scroll-snap-align:center;display:flex;flex-direction:column;transform:scale(.9);opacity:.55;transition:transform .45s ease,opacity .45s ease,border-color .45s ease,box-shadow .45s ease}
-.plans-grid .plan-card.is-active{transform:scale(1);opacity:1;border-color:rgba(255,211,122,.75);box-shadow:0 0 40px rgba(255,211,122,.18)}
-.plans-grid .plan-btn{margin-top:auto}
-.plan-day{display:flex;justify-content:space-between;align-items:center;margin:0 0 16px;padding:10px 14px;border-radius:12px;border:1px dashed rgba(255,211,122,.45);color:var(--muted);font-size:13px}
-.plan-day b{color:var(--gold-light);font-size:18px}
-.plan-dots{display:flex;justify-content:center;gap:8px}
-.plan-dots button{width:8px;height:8px;padding:0;border:0;border-radius:999px;background:rgba(255,255,255,.25);cursor:pointer;transition:width .3s ease,background .3s ease}
-.plan-dots button.active{width:26px;background:var(--gold)}
+/* Plan price slider and payment box */
+.plan-card{display:flex;flex-direction:column}
+.plan-click{cursor:pointer}
+.price-window{overflow:hidden}
+.price-track{display:flex;transition:transform .55s ease}
+.price-track .plan-price{flex:0 0 100%;white-space:nowrap}
+.period-tabs{display:flex;gap:6px;margin-bottom:18px}
+.period-tabs button{flex:1;padding:7px 0;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--muted);font:600 12px var(--font);cursor:pointer}
+.period-tabs button.active{background:linear-gradient(135deg,var(--gold-light),var(--gold));color:#0a1022;border-color:transparent}
+.plan-card .plan-btn{margin-top:auto;width:100%;background:transparent;font:700 15px var(--font);cursor:pointer}
+.plan-hot .plan-btn{background:linear-gradient(135deg,var(--gold-light),var(--gold))}
+.pay-box{margin:auto;width:min(360px,90vw);padding:28px 22px;border-radius:24px;border:1px solid var(--border);background:#0b1328;color:var(--white);text-align:center;font-family:var(--font)}
+.pay-box::backdrop{background:rgba(0,0,0,.7)}
+.pay-box p{margin:16px 0;color:var(--muted);font-size:14px;line-height:1.6}
+.pay-close{display:block;margin:8px auto 0;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer}

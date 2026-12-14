@@ -242,14 +242,10 @@ app.innerHTML = `
         <span class="section-eyebrow">PLANS</span>
         <h2>Choose Your <span class="gold-text">SAHEB.</span></h2>
         <p>Start free. Upgrade when you want more AI power.</p>
-        <div class="plan-toggle" role="tablist" aria-label="Billing period">
-          <button type="button" class="pt-btn active" data-per="m">Monthly</button>
-          <button type="button" class="pt-btn" data-per="y">Yearly</button>
-        </div>
+        
       </div>
       <div class="plans-grid" id="plans-grid"></div>
-      <div class="plan-dots" id="plan-dots"></div>
-      <p class="plans-note">Prices include GST. Online payment is launching soon.</p>
+      <p class="plans-note">Tap a plan to buy. Prices include GST.</p>
     </section>
 
     <!-- ABOUT SECTION -->
@@ -692,83 +688,76 @@ const PLANS = [
   { n: "Pro Max", d: 51, m: 749, y: 8899, f: ["130 questions / day", "55 study tools / day", "8 PDF + 5 Live Class / day"] },
   { n: "Platinum", d: 100, m: 999, y: 11899, f: ["160 questions / day", "70 study tools / day", "11 PDF + 8 Live Class / day", "Friends chat & Battle"], tag: "Best" }
 ];
-function renderPlans(per) {
-  const g = document.querySelector("#plans-grid");
-  if (!g) return;
-  g.innerHTML = PLANS.map((p) => {
-    const price = per === "y" ? p.y : p.m;
-    return `<article class="plan-card${p.tag === "Popular" ? " plan-hot" : ""}">
-      ${p.tag ? `<span class="plan-tag">${p.tag}</span>` : ""}
-      <h3>${p.n}</h3>
-      <div class="plan-price">${price ? "₹" + price.toLocaleString("en-IN") : "Free"}<small>${price ? (per === "y" ? " / year" : " / month") : ""}</small></div>
-      <div class="plan-day">${p.d ? `1 day pass <b>₹${p.d}</b>` : "No payment needed"}</div>
-      <ul>${p.f.map((x) => `<li>${x}</li>`).join("")}</ul>
-      <a class="plan-btn" href="${p.m ? "#contact" : "https://sahebai-app.vercel.app"}">${p.m ? "Coming soon" : "Start free"}</a>
-    </article>`;
-  }).join("");
-}
-renderPlans("m");
-const planSlider = startPlanSlider();
-document.querySelectorAll(".pt-btn").forEach((b) => {
-  b.addEventListener("click", () => {
-    document.querySelectorAll(".pt-btn").forEach((x) => x.classList.toggle("active", x === b));
-    renderPlans(b.dataset.per);
-    planSlider.refresh();
-  });
-});
+// Put your merchant UPI ID here (example: "sahebai@okbiz"). Empty = "coming soon".
+const UPI_ID = "";
+const PERIODS = [
+  { k: "d", label: "1 Day", unit: " / 1 day pass" },
+  { k: "m", label: "Month", unit: " / month" },
+  { k: "y", label: "Year", unit: " / year" }
+];
+const rupees = (v) => "₹" + v.toLocaleString("en-IN");
 
-// Auto-sliding plan carousel
-function startPlanSlider() {
-  const track = document.querySelector("#plans-grid");
-  const dots = document.querySelector("#plan-dots");
-  let index = 0, timer = null, resume = null, visible = false, held = false;
+function openPayment(plan, period) {
+  const amount = plan[period.k];
+  const title = `SAHEB AI ${plan.n} - ${period.label}`;
+  const box = document.createElement("dialog");
+  box.className = "pay-box";
+  const link = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent("SAHEB AI")}&am=${amount}&cu=INR&tn=${encodeURIComponent(title)}`;
+  box.innerHTML = `<h3>${plan.n} · ${period.label}</h3>
+    <div class="plan-price">${rupees(amount)}</div>
+    ${UPI_ID
+      ? `<a class="primary-button" href="${link}">Pay with UPI <span>↗</span></a>
+         <p>On a computer, send the amount to UPI ID <b>${UPI_ID}</b>.<br>After paying, email the transaction ID and your registered mobile number to sahebaiofficial1@gmail.com to activate your plan.</p>`
+      : `<p>Online payment is launching soon.<br>Write to sahebaiofficial1@gmail.com for this plan.</p>`}
+    <button type="button" class="pay-close">Close</button>`;
+  document.body.appendChild(box);
+  box.querySelector(".pay-close").addEventListener("click", () => box.close());
+  box.addEventListener("click", (e) => { if (e.target === box) box.close(); });
+  box.addEventListener("close", () => box.remove());
+  box.showModal();
+}
+
+(function renderPlans() {
+  const grid = document.querySelector("#plans-grid");
+  if (!grid) return;
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const cards = () => [...track.children];
 
-  function mark() {
-    cards().forEach((c, i) => c.classList.toggle("is-active", i === index));
-    [...dots.children].forEach((d, i) => d.classList.toggle("active", i === index));
-  }
-  function go(i) {
-    const list = cards();
-    index = (i + list.length) % list.length;
-    const c = list[index];
-    track.scrollTo({ left: c.offsetLeft - (track.clientWidth - c.offsetWidth) / 2, behavior: calm ? "auto" : "smooth" });
-    mark();
-  }
-  function stop() { clearInterval(timer); timer = null; }
-  function play() {
-    stop();
-    if (visible && !held && !calm) timer = setInterval(() => go(index + 1), 3200);
-  }
-  function hold() { held = true; clearTimeout(resume); stop(); }
-  function release() { clearTimeout(resume); resume = setTimeout(() => { held = false; play(); }, 4000); }
+  PLANS.forEach((plan) => {
+    const card = document.createElement("article");
+    card.className = "plan-card" + (plan.tag === "Popular" ? " plan-hot" : "") + (plan.m ? " plan-click" : "");
+    const price = plan.m
+      ? `<div class="price-window"><div class="price-track">${PERIODS.map((x) => `<div class="plan-price">${rupees(plan[x.k])}<small>${x.unit}</small></div>`).join("")}</div></div>
+         <div class="period-tabs">${PERIODS.map((x, i) => `<button type="button" data-i="${i}">${x.label}</button>`).join("")}</div>`
+      : `<div class="plan-price">Free</div>`;
+    card.innerHTML = `${plan.tag ? `<span class="plan-tag">${plan.tag}</span>` : ""}
+      <h3>${plan.n}</h3>${price}
+      <ul>${plan.f.map((x) => `<li>${x}</li>`).join("")}</ul>
+      ${plan.m ? `<button type="button" class="plan-btn"></button>` : `<a class="plan-btn" href="https://sahebai-app.vercel.app">Start free</a>`}`;
+    grid.appendChild(card);
+    if (!plan.m) return;
 
-  // Keep the dot and highlight in step when the visitor swipes.
-  let settle = null;
-  track.addEventListener("scroll", () => {
-    clearTimeout(settle);
-    settle = setTimeout(() => {
-      const mid = track.scrollLeft + track.clientWidth / 2;
-      const gap = (c) => Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid);
-      const list = cards();
-      index = list.indexOf(list.reduce((a, b) => (gap(b) < gap(a) ? b : a)));
-      mark();
-    }, 120);
-  }, { passive: true });
-
-  ["pointerdown", "touchstart", "mouseenter"].forEach((e) => track.addEventListener(e, hold, { passive: true }));
-  ["pointerup", "pointercancel", "touchend", "mouseleave"].forEach((e) => track.addEventListener(e, release, { passive: true }));
-
-  cards().forEach((_, i) => {
-    const dot = document.createElement("button");
-    dot.type = "button";
-    dot.setAttribute("aria-label", `Plan ${i + 1}`);
-    dot.addEventListener("click", () => { go(i); hold(); release(); });
-    dots.appendChild(dot);
+    const track = card.querySelector(".price-track");
+    const tabs = [...card.querySelectorAll(".period-tabs button")];
+    const buy = card.querySelector("button.plan-btn");
+    let now = 0, pausedUntil = 0;
+    const show = (i) => {
+      now = i;
+      track.style.transform = `translateX(-${i * 100}%)`;
+      tabs.forEach((t, n) => t.classList.toggle("active", n === i));
+      buy.textContent = `Buy ${PERIODS[i].label} · ${rupees(plan[PERIODS[i].k])}`;
+    };
+    show(0);
+    card.addEventListener("click", (e) => {
+      const tab = e.target.closest(".period-tabs button");
+      if (tab) { show(Number(tab.dataset.i)); pausedUntil = Date.now() + 6000; return; }
+      openPayment(plan, PERIODS[now]);
+    });
+    // Hold still while the visitor is pointing at the card, so the price does not change under the finger.
+    card.addEventListener("pointerenter", () => { pausedUntil = Infinity; });
+    card.addEventListener("pointerdown", () => { pausedUntil = Infinity; });
+    ["pointerleave", "pointerup", "pointercancel"].forEach((n) => card.addEventListener(n, () => { pausedUntil = Date.now() + 3000; }));
+    if (!calm) setInterval(() => {
+      if (Date.now() > pausedUntil && !document.querySelector(".pay-box")) show((now + 1) % PERIODS.length);
+    }, 2500);
   });
-
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; play(); }, { threshold: 0.25 }).observe(track);
-  mark();
-  return { refresh: () => { mark(); play(); } };
-}
+})();
