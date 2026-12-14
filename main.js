@@ -233,7 +233,7 @@ app.innerHTML = `
           <a class="primary-button" href="https://sahebai-app.vercel.app" target="_blank" rel="noopener">Open Full App <span>↗</span></a>
         </div>
       </div>
-      <div class="phone-frame"><iframe src="https://sahebai-app.vercel.app" title="SAHEB AI app" loading="lazy"></iframe></div>
+      ${window.innerWidth > 900 ? '<div class="phone-frame"><iframe src="https://sahebai-app.vercel.app" title="SAHEB AI app" loading="lazy"></iframe></div>' : ""}
     </section>
 
     <!-- PLANS SECTION -->

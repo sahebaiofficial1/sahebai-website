@@ -1527,3 +1527,9 @@ html { overflow-x: hidden; }
 .pay-box::backdrop{background:rgba(0,0,0,.7)}
 .pay-box p{margin:16px 0;color:var(--muted);font-size:14px;line-height:1.6}
 .pay-close{display:block;margin:8px auto 0;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer}
+
+/* Phones: drop the costly blur effects over the moving background */
+@media (max-width:900px){
+  *,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .background-glow{animation:none}
+}

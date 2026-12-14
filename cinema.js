@@ -33,9 +33,9 @@ function initRibbons() {
     canvas,
     alpha: true,
     antialias: !mobile,
-    powerPreference: "high-performance"
+    powerPreference: mobile ? "low-power" : "high-performance"
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.15 : 1.6));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 0.8 : 1.4));
   renderer.autoClear = false;
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -52,7 +52,7 @@ function initRibbons() {
     uMouse: { value: new THREE.Vector2(0.5, 0.5) },
     uPower: { value: 0.0 }
   };
-  const FIL = mobile ? 5 : 9;
+  const FIL = mobile ? 3 : 9;
   const ribMat = new THREE.ShaderMaterial({
     uniforms,
     transparent: true,
@@ -265,9 +265,13 @@ function initRibbons() {
     if (running) loop();
   });
 
-  function loop() {
+  let lastFrame = 0, frameId = 0;
+  function loop(now = 0) {
     if (!running) return;
-    requestAnimationFrame(loop);
+    cancelAnimationFrame(frameId); // never keep two loops running
+    frameId = requestAnimationFrame(loop);
+    if (mobile && now && now - lastFrame < 32) return; // about 30 frames a second on phones
+    lastFrame = now;
     const dt = Math.min(clock.getDelta(), 0.05);
     const t = clock.elapsedTime;
     const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);

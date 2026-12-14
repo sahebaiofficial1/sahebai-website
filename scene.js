@@ -18,6 +18,8 @@ export function initCinematicScene(container) {
      SCENE
   ===================================================== */
 
+  const phone = window.innerWidth <= 900;
+
   const scene = new THREE.Scene();
 
   const camera = new THREE.PerspectiveCamera(
@@ -34,13 +36,13 @@ export function initCinematicScene(container) {
   ===================================================== */
 
   const renderer = new THREE.WebGLRenderer({
-    antialias: true,
+    antialias: !phone,
     alpha: true,
     powerPreference: "high-performance"
   });
 
   renderer.setPixelRatio(
-    Math.min(window.devicePixelRatio, 1.7)
+    Math.min(window.devicePixelRatio, phone ? 1.2 : 1.7)
   );
 
   renderer.setSize(
@@ -119,8 +121,8 @@ export function initCinematicScene(container) {
 
   const earthGeometry = new THREE.SphereGeometry(
     1.48,
-    128,
-    128
+    phone ? 64 : 128,
+    phone ? 64 : 128
   );
 
   const earthMaterial = new THREE.MeshPhysicalMaterial({
@@ -671,11 +673,19 @@ export function initCinematicScene(container) {
 
   let isDisposed = false;
 
-  function animate() {
+  let onScreen = true;
+  let lastFrame = 0;
+  new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; }).observe(container);
+
+  function animate(now = 0) {
 
     if (isDisposed) return;
 
     animationFrameId = requestAnimationFrame(animate);
+
+    // Skip drawing when the globe is scrolled away; limit phones to about 30 fps.
+    if (!onScreen || (phone && now && now - lastFrame < 32)) return;
+    lastFrame = now;
 
     const delta = Math.min(clock.getDelta(), 0.05);
 
@@ -804,7 +814,7 @@ export function initCinematicScene(container) {
     renderer.setSize(width, height);
 
     renderer.setPixelRatio(
-      Math.min(window.devicePixelRatio, 1.7)
+      Math.min(window.devicePixelRatio, phone ? 1.2 : 1.7)
     );
   }
 
