@@ -721,6 +721,18 @@ function openPayment(plan, period) {
   const grid = document.querySelector("#plans-grid");
   if (!grid) return;
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const cards = [];
+  // One shared period: every card always shows the same one (1 Day / Month / Year).
+  let now = 0, pausedUntil = 0;
+
+  function show(i) {
+    now = i;
+    cards.forEach(({ plan, track, tabs, buy }) => {
+      track.style.transform = `translateX(-${i * 100}%)`;
+      tabs.forEach((t, n) => t.classList.toggle("active", n === i));
+      buy.textContent = `Buy ${PERIODS[i].label} · ${rupees(plan[PERIODS[i].k])}`;
+    });
+  }
 
   PLANS.forEach((plan) => {
     const card = document.createElement("article");
@@ -736,28 +748,27 @@ function openPayment(plan, period) {
     grid.appendChild(card);
     if (!plan.m) return;
 
-    const track = card.querySelector(".price-track");
-    const tabs = [...card.querySelectorAll(".period-tabs button")];
-    const buy = card.querySelector("button.plan-btn");
-    let now = 0, pausedUntil = 0;
-    const show = (i) => {
-      now = i;
-      track.style.transform = `translateX(-${i * 100}%)`;
-      tabs.forEach((t, n) => t.classList.toggle("active", n === i));
-      buy.textContent = `Buy ${PERIODS[i].label} · ${rupees(plan[PERIODS[i].k])}`;
-    };
-    show(0);
+    cards.push({
+      plan,
+      track: card.querySelector(".price-track"),
+      tabs: [...card.querySelectorAll(".period-tabs button")],
+      buy: card.querySelector("button.plan-btn")
+    });
     card.addEventListener("click", (e) => {
       const tab = e.target.closest(".period-tabs button");
-      if (tab) { show(Number(tab.dataset.i)); pausedUntil = Date.now() + 6000; return; }
+      // A manual choice stays for a while before the automatic change starts again.
+      if (tab) { show(Number(tab.dataset.i)); pausedUntil = Date.now() + 10000; return; }
       openPayment(plan, PERIODS[now]);
     });
-    // Hold still while the visitor is pointing at the card, so the price does not change under the finger.
-    card.addEventListener("pointerenter", () => { pausedUntil = Infinity; });
-    card.addEventListener("pointerdown", () => { pausedUntil = Infinity; });
-    ["pointerleave", "pointerup", "pointercancel"].forEach((n) => card.addEventListener(n, () => { pausedUntil = Date.now() + 3000; }));
-    if (!calm) setInterval(() => {
-      if (Date.now() > pausedUntil && !document.querySelector(".pay-box")) show((now + 1) % PERIODS.length);
-    }, 2500);
   });
+  show(0);
+
+  // Hold still while the visitor is pointing at the plans.
+  grid.addEventListener("pointerdown", () => { pausedUntil = Math.max(pausedUntil, Date.now() + 5000); });
+  grid.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "mouse") pausedUntil = Math.max(pausedUntil, Date.now() + 3000);
+  });
+  if (!calm) setInterval(() => {
+    if (Date.now() > pausedUntil && !document.querySelector(".pay-box")) show((now + 1) % PERIODS.length);
+  }, 2500);
 })();
