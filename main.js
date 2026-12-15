@@ -283,7 +283,7 @@ app.innerHTML = `
         </div>
       </div>
       <div class="plans-grid" id="plans-grid"></div>
-      <p class="plans-note">Day passes: Basic ₹15 · Plus ₹21 · Pro ₹31 · Pro Max ₹51 · Platinum ₹100. Prices are in INR. Online payment is launching soon.</p>
+      <p class="plans-note">Day passes: Basic ₹15 · Plus ₹21 · Pro ₹31 · Pro Max ₹51 · Platinum ₹100. Prices are in INR. Pay securely with UPI, cards or netbanking.</p>
     </section>
 
     <!-- ABOUT SECTION -->
@@ -748,7 +748,7 @@ function renderPlans(per, dir) {
       <h3>${p.n}</h3>
       <div class="plan-price">${price ? "₹" + price.toLocaleString("en-IN") : "Free"}<small>${price ? PER_LABEL[per] : ""}</small></div>
       <ul>${p.f.map((x) => `<li>${x}</li>`).join("")}</ul>
-      <a class="plan-btn" href="${p.m ? "#contact" : "https://sahebai-app.vercel.app"}">${p.m ? "Coming soon" : "Start free"}</a>
+      ${p.m ? `<button type="button" class="plan-btn" data-buy="${p.n.toLowerCase().replace(" ", "")}_${per}" data-name="${p.n}">Buy ${p.n}</button>` : `<a class="plan-btn" href="https://sahebai-app.vercel.app">Start free</a>`}
     </article>`;
   }).join("");
   g.classList.remove("slide-l", "slide-r"); void g.offsetWidth; g.classList.add(dir === "back" ? "slide-r" : "slide-l");
@@ -774,3 +774,85 @@ if (plansEl && "IntersectionObserver" in window) {
 }
 window.addEventListener("resize", movePill);
 setTimeout(movePill, 300);
+
+
+// ==========================================
+// BUY (Razorpay Checkout) - amount is decided on the server
+// ==========================================
+(function () {
+  const PRICE = {};
+  PLANS.forEach((p) => { if (p.m) ["d", "m", "y"].forEach((k) => { PRICE[p.n.toLowerCase().replace(" ", "") + "_" + k] = p[k]; }); });
+  const LBL = { d: "1 day", m: "1 month", y: "1 year" };
+  let box = null, rzLoading = null;
+  function loadRz() {
+    if (window.Razorpay) return Promise.resolve();
+    if (rzLoading) return rzLoading;
+    rzLoading = new Promise((ok, no) => {
+      const sc = document.createElement("script"); sc.src = "https://checkout.razorpay.com/v1/checkout.js";
+      sc.onload = ok; sc.onerror = () => { rzLoading = null; no(new Error("Could not load payment window")); };
+      document.head.appendChild(sc);
+    });
+    return rzLoading;
+  }
+  function post(u, b) {
+    return fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) })
+      .then((r) => r.json().then((j) => { if (!r.ok) throw new Error(j.error || "Error"); return j; }));
+  }
+  function close() { if (box) { box.remove(); box = null; document.body.style.overflow = ""; } }
+  function open(id, name) {
+    close();
+    const per = id.split("_")[1], price = PRICE[id];
+    box = document.createElement("div");
+    box.className = "buy-back";
+    box.innerHTML = `<div class="buy-card" role="dialog" aria-modal="true">
+      <button class="buy-x" type="button" aria-label="Close">×</button>
+      <h3>${name} · ${LBL[per]}</h3>
+      <div class="buy-price">₹${price.toLocaleString("en-IN")}</div>
+      <label for="buy-email">Email you use to log in to the SAHEB AI app</label>
+      <input id="buy-email" type="email" inputmode="email" autocomplete="email" placeholder="you@gmail.com">
+      <p class="buy-hint">Your plan is activated on this email. Use the same email in the app. If you have no account yet, create one with this email and your plan will start automatically.</p>
+      <button class="buy-go" type="button">Pay securely</button>
+      <div class="buy-msg" id="buy-msg"></div>
+      <p class="buy-fine">Payments by Razorpay (UPI, cards, netbanking). See <a href="/refund.html">Refund policy</a> and <a href="/terms.html">Terms</a>.</p>
+    </div>`;
+    document.body.appendChild(box); document.body.style.overflow = "hidden";
+    const msg = box.querySelector("#buy-msg"), go = box.querySelector(".buy-go"), em = box.querySelector("#buy-email");
+    const say = (t, c) => { msg.className = "buy-msg " + (c || ""); msg.textContent = t; };
+    box.querySelector(".buy-x").onclick = close;
+    box.addEventListener("click", (e) => { if (e.target === box) close(); });
+    go.onclick = () => {
+      const email = em.value.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { say("Please enter a valid email.", "err"); em.focus(); return; }
+      go.disabled = true; say("Opening payment…");
+      Promise.all([loadRz(), post("/api/create-order", { plan: id, email })]).then((rs) => {
+        const o = rs[1];
+        const rz = new window.Razorpay({
+          key: o.key_id, amount: o.amount, currency: o.currency, order_id: o.order_id,
+          name: "SAHEB AI", description: name + " · " + LBL[per], prefill: { email }, theme: { color: "#ffd37a" },
+          handler: (r) => {
+            say("Confirming your payment…");
+            post("/api/verify-payment", { razorpay_order_id: r.razorpay_order_id, razorpay_payment_id: r.razorpay_payment_id, razorpay_signature: r.razorpay_signature })
+              .then((v) => {
+                const ok = v.status === "granted";
+                box.querySelector(".buy-card").innerHTML = `<h3>${ok ? "✅ Plan activated!" : "✅ Payment received"}</h3>
+                  <p class="buy-hint">${ok ? "Open the SAHEB AI app and log in with <b>" + email + "</b>. Your " + name + " plan is active."
+                    : v.status === "pending" ? "Create / log in to your SAHEB AI app account with <b>" + email + "</b>. Your " + name + " plan will start automatically."
+                    : "We received your payment. If your plan does not start within a few minutes, contact us with this payment ID."}</p>
+                  <p class="buy-fine">Payment ID: ${v.payment_id}</p><button class="buy-go" type="button" id="buy-done">Close</button>`;
+                box.querySelector("#buy-done").onclick = close;
+              })
+              .catch(() => { say("Payment done, but confirmation failed. Contact us with payment ID " + r.razorpay_payment_id, "err"); });
+          },
+          modal: { ondismiss: () => { go.disabled = false; say("Payment cancelled."); } }
+        });
+        rz.on("payment.failed", (r) => { go.disabled = false; say("Payment failed: " + ((r.error && r.error.description) || "Try again"), "err"); });
+        rz.open();
+      }).catch((e) => { go.disabled = false; say(e.message || "Something went wrong. Try again.", "err"); });
+    };
+    setTimeout(() => em.focus(), 50);
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("[data-buy]");
+    if (b) { userTouched = true; clearInterval(autoTimer); open(b.dataset.buy, b.dataset.name); }
+  });
+})();
