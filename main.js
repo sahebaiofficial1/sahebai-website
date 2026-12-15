@@ -276,12 +276,14 @@ app.innerHTML = `
         <h2>Choose Your <span class="gold-text">SAHEB.</span></h2>
         <p>Start free. Upgrade when you want more AI power.</p>
         <div class="plan-toggle" role="tablist" aria-label="Billing period">
+          <span class="pt-pill" id="pt-pill"></span>
+          <button type="button" class="pt-btn" data-per="d">Day pass</button>
           <button type="button" class="pt-btn active" data-per="m">Monthly</button>
           <button type="button" class="pt-btn" data-per="y">Yearly</button>
         </div>
       </div>
       <div class="plans-grid" id="plans-grid"></div>
-      <p class="plans-note">Day passes: Basic ₹15 · Plus ₹21 · Pro ₹31 · Pro Max ₹51 · Platinum ₹100. Prices include GST. Online payment is launching soon.</p>
+      <p class="plans-note">Day passes: Basic ₹15 · Plus ₹21 · Pro ₹31 · Pro Max ₹51 · Platinum ₹100. Prices are in INR. Online payment is launching soon.</p>
     </section>
 
     <!-- ABOUT SECTION -->
@@ -717,31 +719,58 @@ console.log("SAHEB AI website initialized successfully.");
 // PLANS (monthly / yearly)
 // ==========================================
 const PLANS = [
-  { n: "Free", m: 0, y: 0, f: ["3 questions per day", "1 Quiz / Tools credit", "Friends & Ranks"], tag: "Start here" },
-  { n: "Basic", m: 149, y: 1699, f: ["25 questions / day", "8 study tools / day", "2 PDF tools / day"] },
-  { n: "Plus", m: 299, y: 3499, f: ["50 questions / day", "20 study tools / day", "3 PDF + 2 Live Class / day"] },
-  { n: "Pro", m: 599, y: 7099, f: ["100 questions / day", "45 study tools / day", "6 PDF + 3 Live Class / day"], tag: "Popular" },
-  { n: "Pro Max", m: 749, y: 8899, f: ["130 questions / day", "55 study tools / day", "8 PDF + 5 Live Class / day"] },
-  { n: "Platinum", m: 999, y: 11899, f: ["160 questions / day", "70 study tools / day", "11 PDF + 8 Live Class / day", "Friends chat & Battle"], tag: "Best" }
+  { n: "Free", d: 0, m: 0, y: 0, f: ["3 questions per day", "1 Quiz / Tools credit", "Friends & Ranks"], tag: "Start here" },
+  { n: "Basic", d: 15, m: 149, y: 1699, f: ["25 questions / day", "8 study tools / day", "2 PDF tools / day"] },
+  { n: "Plus", d: 21, m: 299, y: 3499, f: ["50 questions / day", "20 study tools / day", "3 PDF + 2 Live Class / day"] },
+  { n: "Pro", d: 31, m: 599, y: 7099, f: ["100 questions / day", "45 study tools / day", "6 PDF + 3 Live Class / day"], tag: "Popular" },
+  { n: "Pro Max", d: 51, m: 749, y: 8899, f: ["130 questions / day", "55 study tools / day", "8 PDF + 5 Live Class / day"] },
+  { n: "Platinum", d: 100, m: 999, y: 11899, f: ["160 questions / day", "70 study tools / day", "11 PDF + 8 Live Class / day", "Friends chat & Battle"], tag: "Best" }
 ];
-function renderPlans(per) {
+const PER_ORDER = ["d", "m", "y"];
+const PER_LABEL = { d: " / day", m: " / month", y: " / year" };
+let curPer = "m", autoTimer = null, userTouched = false;
+function movePill() {
+  const pill = document.querySelector("#pt-pill"), act = document.querySelector(".pt-btn.active");
+  if (!pill || !act) return;
+  pill.style.width = act.offsetWidth + "px";
+  pill.style.transform = "translateX(" + act.offsetLeft + "px)";
+}
+function renderPlans(per, dir) {
   const g = document.querySelector("#plans-grid");
   if (!g) return;
-  g.innerHTML = PLANS.map((p) => {
-    const price = per === "y" ? p.y : p.m;
-    return `<article class="plan-card${p.tag === "Popular" ? " plan-hot" : ""}">
+  curPer = per;
+  document.querySelectorAll(".pt-btn").forEach((x) => x.classList.toggle("active", x.dataset.per === per));
+  movePill();
+  g.innerHTML = PLANS.map((p, i) => {
+    const price = p[per];
+    return `<article class="plan-card${p.tag === "Popular" ? " plan-hot" : ""}" style="animation-delay:${i * 60}ms">
       ${p.tag ? `<span class="plan-tag">${p.tag}</span>` : ""}
       <h3>${p.n}</h3>
-      <div class="plan-price">${price ? "₹" + price.toLocaleString("en-IN") : "Free"}<small>${price ? (per === "y" ? " / year" : " / month") : ""}</small></div>
+      <div class="plan-price">${price ? "₹" + price.toLocaleString("en-IN") : "Free"}<small>${price ? PER_LABEL[per] : ""}</small></div>
       <ul>${p.f.map((x) => `<li>${x}</li>`).join("")}</ul>
       <a class="plan-btn" href="${p.m ? "#contact" : "https://sahebai-app.vercel.app"}">${p.m ? "Coming soon" : "Start free"}</a>
     </article>`;
   }).join("");
+  g.classList.remove("slide-l", "slide-r"); void g.offsetWidth; g.classList.add(dir === "back" ? "slide-r" : "slide-l");
 }
 renderPlans("m");
 document.querySelectorAll(".pt-btn").forEach((b) => {
   b.addEventListener("click", () => {
-    document.querySelectorAll(".pt-btn").forEach((x) => x.classList.toggle("active", x === b));
-    renderPlans(b.dataset.per);
+    userTouched = true; clearInterval(autoTimer);
+    renderPlans(b.dataset.per, PER_ORDER.indexOf(b.dataset.per) < PER_ORDER.indexOf(curPer) ? "back" : "fwd");
   });
 });
+// Day -> Monthly -> Yearly auto-slide (stops once the visitor taps)
+const plansEl = document.querySelector("#plans");
+if (plansEl && "IntersectionObserver" in window) {
+  new IntersectionObserver((es) => {
+    es.forEach((e) => {
+      clearInterval(autoTimer);
+      if (e.isIntersecting && !userTouched) {
+        autoTimer = setInterval(() => renderPlans(PER_ORDER[(PER_ORDER.indexOf(curPer) + 1) % 3], "fwd"), 3500);
+      }
+    });
+  }, { threshold: 0.35 }).observe(plansEl);
+}
+window.addEventListener("resize", movePill);
+setTimeout(movePill, 300);

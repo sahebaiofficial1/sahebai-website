@@ -1504,3 +1504,13 @@ a.feature-card{display:block;text-decoration:none;color:inherit}
 .getapp-card li::marker{color:var(--gold);font-weight:800}
 .getapp-soon{display:inline-block;padding:9px 16px;border-radius:999px;border:1px solid rgba(255,211,122,.45);color:var(--gold);font-weight:700;font-size:13px}
 @media (max-width:760px){.getapp-grid{grid-template-columns:1fr}.getapp-section{padding:60px 18px 20px}}
+
+.plan-toggle{position:relative}
+.pt-pill{position:absolute;top:4px;left:0;height:calc(100% - 8px);border-radius:999px;background:linear-gradient(135deg,#ffe2a1,#ffd37a);transition:transform .45s cubic-bezier(.4,0,.2,1),width .45s;z-index:0;pointer-events:none}
+.pt-btn{position:relative;z-index:1;background:transparent!important;transition:color .3s}
+.pt-btn.active{color:#0a1022!important}
+.plans-grid.slide-l .plan-card{animation:planInL .55s cubic-bezier(.2,.8,.2,1) both}
+.plans-grid.slide-r .plan-card{animation:planInR .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes planInL{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:none}}
+@keyframes planInR{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.plans-grid .plan-card{animation:none!important}}

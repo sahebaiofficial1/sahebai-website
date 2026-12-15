@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Payment test — SAHEB AI</title>
+<style>body{margin:0;background:#020611;color:#e6ebf7;font:16px/1.7 Inter,system-ui,sans-serif}main{max-width:520px;margin:0 auto;padding:50px 22px}h1{color:#ffd37a}button{background:linear-gradient(135deg,#ffe2a1,#ffd37a);color:#0a1022;border:0;border-radius:14px;padding:14px 22px;font:800 16px inherit;cursor:pointer}button:disabled{opacity:.6}#msg{margin-top:20px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.06);min-height:24px}.ok{color:#7dffb0}.err{color:#ff8a8a}</style></head>
+<body><main><p><a href="/" style="color:#6de1ff">← SAHEB AI</a></p><h1>Payment test (Test Mode)</h1>
+<p>This is a test page. It uses Razorpay Test Mode: no real money is charged. Use Razorpay's test UPI / card details.</p>
+<button id="pay">Test pay ₹1</button><div id="msg"></div></main>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+var btn=document.getElementById('pay'),msg=document.getElementById('msg');
+function say(t,c){msg.className=c||'';msg.textContent=t}
+function post(u,b){return fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Error');return j})})}
+btn.onclick=function(){
+  btn.disabled=true;say('Creating order…');
+  post('/api/create-order',{plan:'test'}).then(function(o){
+    var rz=new Razorpay({key:o.key_id,amount:o.amount,currency:o.currency,order_id:o.order_id,name:'SAHEB AI',description:'Test payment',theme:{color:'#ffd37a'},
+      handler:function(r){say('Verifying payment…');
+        post('/api/verify-payment',{razorpay_order_id:r.razorpay_order_id,razorpay_payment_id:r.razorpay_payment_id,razorpay_signature:r.razorpay_signature})
+        .then(function(v){say('✅ Payment verified: '+v.payment_id,'ok');btn.disabled=false}).catch(function(e){say('❌ Verification failed: '+e.message,'err');btn.disabled=false})},
+      modal:{ondismiss:function(){say('Payment cancelled.');btn.disabled=false}}});
+    rz.on('payment.failed',function(r){say('❌ Payment failed: '+((r.error&&r.error.description)||'Try again'),'err');btn.disabled=false});
+    rz.open();
+  }).catch(function(e){say('❌ '+e.message,'err');btn.disabled=false});
+};
+</script></body></html>
