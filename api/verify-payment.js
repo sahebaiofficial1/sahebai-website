@@ -4,7 +4,7 @@ import { dbReady, grant } from "./_db.js";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
-  const secret = process.env.RAZORPAY_KEY_SECRET;
+  const secret = String(process.env.RAZORPAY_KEY_SECRET || "").trim().replace(/^["']|["']$/g, "").trim();
   if (!secret) return res.status(500).json({ error: "Payment keys are not configured on the server" });
 
   const b = typeof req.body === "string" ? safeJson(req.body) : (req.body || {});
