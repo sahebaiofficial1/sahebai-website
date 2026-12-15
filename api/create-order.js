@@ -39,7 +39,10 @@ export default async function handler(req, res) {
     if (plan !== "test") await insertOrder({ order_id: data.id, email, plan: info.plan, days: info.days, amount_paise: amount });
     return res.status(200).json({ order_id: data.id, amount: data.amount, currency: data.currency, key_id: keyId });
   } catch (e) {
-    console.error("create-order", e && e.message);
+    const m = String(e && e.message || "");
+    console.error("create-order", m);
+    // db errors are safe to show (no secrets): status code + Supabase message
+    if (m.indexOf("db ") === 0) return res.status(500).json({ error: "Database problem: " + m.slice(0, 140) });
     return res.status(500).json({ error: "Could not create order. Please try again." });
   }
 }
