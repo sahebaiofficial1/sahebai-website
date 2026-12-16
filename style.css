@@ -1528,3 +1528,8 @@ button.plan-btn{width:100%;cursor:pointer;background:transparent;font:inherit;fo
 .buy-x{position:absolute;top:10px;right:12px;background:none;border:0;color:#9fb0d0;font-size:28px;cursor:pointer;line-height:1}
 .buy-msg{margin-top:12px;font-size:14px;min-height:20px}.buy-msg.err{color:#ff8a8a}
 .buy-fine{font-size:12px;color:#7d8db0;margin:12px 0 0}.buy-fine a{color:#6de1ff}
+
+.visit-badge{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:9px 16px;border-radius:999px;background:rgba(255,211,122,.1);border:1px solid rgba(255,211,122,.35);color:#e6ebf7;font-size:13px}
+.visit-badge[hidden]{display:none}
+.visit-badge b{color:#ffd37a;font-size:16px;font-variant-numeric:tabular-nums}
+.visit-eye{font-size:15px}

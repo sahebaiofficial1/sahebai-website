@@ -116,6 +116,12 @@ app.innerHTML = `
           YOUR PERSONAL AI TEACHER
         </div>
 
+        <div class="visit-badge" id="visit-badge" hidden>
+          <span class="visit-eye">👁</span>
+          <b id="visit-n">0</b>
+          <span class="visit-t">learners visited SAHEB AI</span>
+        </div>
+
       </div>
 
       <div class="hero-side-label">
@@ -855,4 +861,29 @@ setTimeout(movePill, 300);
     const b = e.target.closest && e.target.closest("[data-buy]");
     if (b) { userTouched = true; clearInterval(autoTimer); open(b.dataset.buy, b.dataset.name); }
   });
+})();
+
+
+// ==========================================
+// VISITOR COUNTER (one number, no personal data)
+// ==========================================
+(function () {
+  const box = document.querySelector("#visit-badge"), out = document.querySelector("#visit-n");
+  if (!box || !out) return;
+  let first = true, today = "";
+  try { today = new Date().toISOString().slice(0, 10); first = localStorage.getItem("sa_visit") !== today; } catch (e) {}
+  fetch("/api/visit", { method: first ? "POST" : "GET" })
+    .then((r) => r.json())
+    .then((d) => {
+      if (!d || typeof d.n !== "number") return;
+      try { if (first) localStorage.setItem("sa_visit", today); } catch (e) {}
+      box.hidden = false;
+      const end = d.n, t0 = performance.now(), dur = 1200;
+      (function tick(t) {
+        const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+        out.textContent = Math.round(end * e).toLocaleString("en-IN");
+        if (p < 1) requestAnimationFrame(tick);
+      })(t0);
+    })
+    .catch(() => {});
 })();
