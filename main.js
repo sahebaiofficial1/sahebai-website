@@ -872,7 +872,8 @@ setTimeout(movePill, 300);
   if (!box || !out) return;
   let first = true, today = "";
   try { today = new Date().toISOString().slice(0, 10); first = localStorage.getItem("sa_visit") !== today; } catch (e) {}
-  fetch("/api/visit", { method: first ? "POST" : "GET" })
+  const q = new URLSearchParams(location.search), src = q.get("s") || q.get("utm_source") || q.get("ref") || "";
+  fetch("/api/visit", first ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ s: src, r: document.referrer || "" }) } : { method: "GET" })
     .then((r) => r.json())
     .then((d) => {
       if (!d || typeof d.n !== "number") return;
