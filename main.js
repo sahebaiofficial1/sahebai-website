@@ -341,6 +341,22 @@ app.innerHTML = `
 
     </section>
 
+    <!-- LEAD SECTION -->
+    <section class="lead-section" id="updates">
+      <span class="section-eyebrow">STAY UPDATED</span>
+      <h2>Get <span class="gold-text">launch updates.</span></h2>
+      <p>Leave your name and WhatsApp number. We will tell you when SAHEB AI is ready.</p>
+      <form class="lead-form" id="lead-form" novalidate>
+        <input type="text" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true" class="lead-hp">
+        <input type="text" id="lead-name" placeholder="Your name" autocomplete="name" maxlength="60">
+        <input type="tel" id="lead-phone" placeholder="Mobile number (10 digits)" inputmode="numeric" autocomplete="tel" maxlength="14">
+        <select id="lead-who"><option value="student">I am a Student</option><option value="parent">I am a Parent</option><option value="teacher">I am a Teacher</option><option value="school">School / Institute</option><option value="other">Other</option></select>
+        <label class="lead-consent"><input type="checkbox" id="lead-ok"> <span>I agree that SAHEB AI may contact me on WhatsApp / phone about launch and offers. See <a href="/privacy.html">Privacy Policy</a>.</span></label>
+        <button type="submit" class="primary-button" id="lead-go">Notify me</button>
+        <div class="lead-msg" id="lead-msg"></div>
+      </form>
+    </section>
+
     <!-- CONTACT SECTION -->
     <section class="contact-section" id="contact">
       <span class="section-eyebrow">CONTACT</span>
@@ -349,7 +365,7 @@ app.innerHTML = `
       <div class="contact-actions">
         <a class="primary-button" href="mailto:sahebaiofficial1@gmail.com">sahebaiofficial1@gmail.com <span>↗</span></a>
         <a class="secondary-button" href="https://www.instagram.com/saheb.ai1" target="_blank" rel="noopener">Instagram</a>
-        <a class="secondary-button" href="https://www.facebook.com/share/1EJ4MAGaN6/" target="_blank" rel="noopener">Facebook</a>
+        <a class="secondary-button" href="https://www.facebook.com/share/18bmZdmiVF/" target="_blank" rel="noopener">Facebook</a>
         <a class="secondary-button" href="https://x.com/SahebAi1" target="_blank" rel="noopener">X</a>
       </div>
     </section>
@@ -873,6 +889,10 @@ setTimeout(movePill, 300);
   let first = true, today = "";
   try { today = new Date().toISOString().slice(0, 10); first = localStorage.getItem("sa_visit") !== today; } catch (e) {}
   const q = new URLSearchParams(location.search), src = q.get("s") || q.get("utm_source") || q.get("ref") || "";
+  try {
+    const L = JSON.parse(localStorage.getItem("sa_land") || "null");
+    if (!L || Date.now() - L.t > 7 * 864e5 || src) localStorage.setItem("sa_land", JSON.stringify({ s: src, r: document.referrer || "", t: Date.now() }));
+  } catch (e) {}
   fetch("/api/visit", first ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ s: src, r: document.referrer || "" }) } : { method: "GET" })
     .then((r) => r.json())
     .then((d) => {
@@ -887,4 +907,31 @@ setTimeout(movePill, 300);
       })(t0);
     })
     .catch(() => {});
+})();
+
+
+// ==========================================
+// LEAD FORM
+// ==========================================
+(function () {
+  const f = document.querySelector("#lead-form");
+  if (!f) return;
+  const msg = document.querySelector("#lead-msg"), go = document.querySelector("#lead-go");
+  const say = (t, c) => { msg.className = "lead-msg " + (c || ""); msg.textContent = t; };
+  f.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = document.querySelector("#lead-name").value.trim(), phone = document.querySelector("#lead-phone").value.trim();
+    const digits = phone.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "");
+    if (name.length < 2) return say("Please enter your name.", "err");
+    if (!/^[6-9]\d{9}$/.test(digits)) return say("Please enter a valid 10-digit mobile number.", "err");
+    if (!document.querySelector("#lead-ok").checked) return say("Please tick the consent box.", "err");
+    let L = {}; try { L = JSON.parse(localStorage.getItem("sa_land") || "{}") || {}; } catch (er) {}
+    go.disabled = true; say("Saving…");
+    fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+      name, phone: digits, who: document.querySelector("#lead-who").value, consent: true, hp: f.elements.hp.value, s: L.s || "", r: L.r || ""
+    }) }).then((r) => r.json().then((j) => { if (!r.ok) throw new Error(j.error || "Error"); return j; }))
+      .then(() => { f.reset(); say("Thank you! We will update you soon. 🙏", "ok"); })
+      .catch((er) => say(er.message || "Something went wrong. Try again.", "err"))
+      .finally(() => { go.disabled = false; });
+  });
 })();
