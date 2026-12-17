@@ -259,6 +259,7 @@ app.innerHTML = `
             <li>Tap the <b>⋮ menu</b> (top right).</li>
             <li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li>
           </ol>
+          <a class="apk-btn" data-apk hidden download>⬇ Download Android APK</a>
           <span class="getapp-soon">Google Play · Coming Soon 🚀</span>
         </div>
         <div class="getapp-card">
@@ -938,5 +939,32 @@ setTimeout(movePill, 300);
       .then(() => { f.reset(); say("Thank you! We will update you soon. 🙏", "ok"); })
       .catch((er) => say(er.message || "Something went wrong. Try again.", "err"))
       .finally(() => { go.disabled = false; });
+  });
+})();
+
+
+/* ---- Android APK download (APK_URL khali hoy to kai j nahi thay) ---- */
+(function () {
+  const APK_URL = "/SahebAi.apk";
+  if (!APK_URL) return;
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  document.querySelectorAll("[data-apk]").forEach((a) => { a.href = APK_URL; a.hidden = false; });
+  if (!isAndroid) return;
+  function show(webHref) {
+    const back = document.createElement("div");
+    back.className = "buy-back";
+    back.innerHTML = '<div class="buy-card"><h3>Get SAHEB AI</h3><p style="color:#9fb0d0;font-size:14px;margin:6px 0 16px">Install the Android app, or use it in your browser.</p>' +
+      '<a class="primary-button" style="display:block;text-align:center" href="' + APK_URL + '" download>⬇ Download Android APK</a>' +
+      '<a class="apk-web" href="' + webHref + '">Open in browser instead</a>' +
+      '<p style="color:#7f90b3;font-size:12px;margin-top:12px">While installing, Android may ask permission to install from this source.</p></div>';
+    back.addEventListener("click", (e) => { if (e.target === back) back.remove(); });
+    document.body.appendChild(back);
+  }
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="https://sahebai-app.vercel.app"]');
+    if (!a || a.closest(".phone-frame")) return;
+    if (!(a.classList.contains("nav-cta") || a.classList.contains("primary-button"))) return;
+    e.preventDefault();
+    show(a.href);
   });
 })();

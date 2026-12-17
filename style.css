@@ -1550,3 +1550,7 @@ button.plan-btn{width:100%;cursor:pointer;background:transparent;font:inherit;fo
 .footer-social a{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--gold-light);border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);transition:.2s}
 .footer-social a:hover{transform:translateY(-3px);background:rgba(255,255,255,.12)}
 .footer-social svg{width:20px;height:20px}
+
+.apk-btn{display:inline-block;margin:10px 0 4px;padding:11px 18px;border-radius:12px;background:linear-gradient(135deg,#ffe29a,#d9a441);color:#1a1200;font-weight:700;font-size:14px;text-decoration:none}
+.apk-web{display:block;text-align:center;margin-top:12px;color:#ffd37a;font-size:14px}
+[hidden]{display:none!important}
