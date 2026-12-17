@@ -948,7 +948,9 @@ setTimeout(movePill, 300);
   const APK_URL = "/SahebAi.apk";
   const ua = navigator.userAgent || "";
   const plat = (navigator.userAgentData && navigator.userAgentData.platform) || "";
-  const isAndroid = /Android/i.test(ua) || /Android/i.test(plat);
+  // "Desktop site" mode ma pan Android ne pakde: touch + Linux (CrOS/Mac/Windows/iPhone nahi)
+  const isAndroid = /Android/i.test(ua) || /Android/i.test(plat) ||
+    ((navigator.maxTouchPoints || 0) > 0 && /Linux|X11/.test(ua) && !/CrOS|Macintosh|Windows|iPhone|iPad/.test(ua));
   document.querySelectorAll("[data-apk]").forEach((a) => { a.href = APK_URL; a.hidden = false; });
   if (!isAndroid) return;
   document.addEventListener("click", (e) => {
