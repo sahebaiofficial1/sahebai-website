@@ -943,28 +943,21 @@ setTimeout(movePill, 300);
 })();
 
 
-/* ---- Android APK download (APK_URL khali hoy to kai j nahi thay) ---- */
+/* ---- Android: "Open App" dabavta sidhi APK download ---- */
 (function () {
   const APK_URL = "/SahebAi.apk";
-  if (!APK_URL) return;
-  const isAndroid = /Android/i.test(navigator.userAgent);
+  const ua = navigator.userAgent || "";
+  const plat = (navigator.userAgentData && navigator.userAgentData.platform) || "";
+  const isAndroid = /Android/i.test(ua) || /Android/i.test(plat);
   document.querySelectorAll("[data-apk]").forEach((a) => { a.href = APK_URL; a.hidden = false; });
   if (!isAndroid) return;
-  function show(webHref) {
-    const back = document.createElement("div");
-    back.className = "buy-back";
-    back.innerHTML = '<div class="buy-card"><h3>Get SAHEB AI</h3><p style="color:#9fb0d0;font-size:14px;margin:6px 0 16px">Install the Android app, or use it in your browser.</p>' +
-      '<a class="primary-button" style="display:block;text-align:center" href="' + APK_URL + '" download>⬇ Download Android APK</a>' +
-      '<a class="apk-web" href="' + webHref + '">Open in browser instead</a>' +
-      '<p style="color:#7f90b3;font-size:12px;margin-top:12px">While installing, Android may ask permission to install from this source.</p></div>';
-    back.addEventListener("click", (e) => { if (e.target === back) back.remove(); });
-    document.body.appendChild(back);
-  }
   document.addEventListener("click", (e) => {
     const a = e.target.closest && e.target.closest('a[href^="https://sahebai-app.vercel.app"]');
     if (!a || a.closest(".phone-frame")) return;
     if (!(a.classList.contains("nav-cta") || a.classList.contains("primary-button"))) return;
     e.preventDefault();
-    show(a.href);
+    const d = document.createElement("a");
+    d.href = APK_URL; d.download = "SahebAi.apk";
+    document.body.appendChild(d); d.click(); d.remove();
   });
 })();
