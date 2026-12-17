@@ -1545,3 +1545,8 @@ button.plan-btn{width:100%;cursor:pointer;background:transparent;font:inherit;fo
 .lead-consent input{margin-top:3px;flex:none}.lead-consent a{color:#6de1ff}
 .lead-form .primary-button{justify-content:center;border:0;cursor:pointer;font:800 16px inherit}
 .lead-msg{min-height:22px;font-size:14px;text-align:center}.lead-msg.err{color:#ff8a8a}.lead-msg.ok{color:#7dffb0}
+
+.footer-social{display:flex;gap:14px;justify-content:center;margin:14px 0 4px}
+.footer-social a{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--gold-light);border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);transition:.2s}
+.footer-social a:hover{transform:translateY(-3px);background:rgba(255,255,255,.12)}
+.footer-social svg{width:20px;height:20px}
