@@ -1554,3 +1554,11 @@ button.plan-btn{width:100%;cursor:pointer;background:transparent;font:inherit;fo
 .apk-btn{display:inline-block;margin:10px 0 4px;padding:11px 18px;border-radius:12px;background:linear-gradient(135deg,#ffe29a,#d9a441);color:#1a1200;font-weight:700;font-size:14px;text-decoration:none}
 .apk-web{display:block;text-align:center;margin-top:12px;color:#ffd37a;font-size:14px}
 [hidden]{display:none!important}
+
+/* ===== PROMO VIDEO ===== */
+.promo-section{padding:90px 6vw;position:relative}
+.promo-frame{position:relative;max-width:1040px;margin:36px auto 0;border-radius:22px;overflow:hidden;border:1px solid var(--border);box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,211,122,.12);background:#0a1030}
+.promo-video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.promo-sound{position:absolute;right:14px;bottom:14px;padding:9px 16px;border-radius:999px;cursor:pointer;background:rgba(2,6,17,.72);color:var(--white);border:1px solid var(--gold);font:600 13px var(--font);backdrop-filter:blur(6px)}
+.promo-sound:hover{background:var(--gold);color:var(--bg)}
+@media (max-width:640px){.promo-section{padding:60px 16px}.promo-frame{border-radius:14px}}

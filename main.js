@@ -229,6 +229,20 @@ app.innerHTML = `
     </section>
 
 
+    <!-- PROMO VIDEO -->
+    <section class="promo-section" id="promo">
+      <div class="section-heading">
+        <span class="section-eyebrow">WATCH</span>
+        <h2>Meet <span class="gold-text">SAHEB AI.</span></h2>
+        <p>Your personal AI teacher &mdash; શાળાથી સફળતા સુધી. Watch the 16-second intro.</p>
+      </div>
+      <div class="promo-frame">
+        <video id="promo-video" class="promo-video" src="/sahebai-promo.mp4" poster="/sahebai-promo-poster.jpg" muted loop playsinline preload="metadata" aria-label="SAHEB AI promotional video"></video>
+        <button type="button" class="promo-sound" id="promo-sound" aria-pressed="false">Sound on</button>
+      </div>
+    </section>
+
+
     <!-- LIVE DEMO -->
     <section class="live-section" id="live">
       <div class="section-heading">
@@ -962,4 +976,30 @@ setTimeout(movePill, 300);
     d.href = APK_URL; d.download = "SahebAi.apk";
     document.body.appendChild(d); d.click(); d.remove();
   });
+})();
+
+// ==========================================
+// PROMO VIDEO (plays when visible, sound toggle)
+// ==========================================
+(() => {
+  const v = document.getElementById("promo-video");
+  const b = document.getElementById("promo-sound");
+  if (!v) return;
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) { v.play().catch(() => {}); } else { v.pause(); }
+      });
+    }, { threshold: 0.4 }).observe(v);
+  } else {
+    v.play().catch(() => {});
+  }
+  if (b) {
+    b.addEventListener("click", () => {
+      v.muted = !v.muted;
+      b.setAttribute("aria-pressed", String(!v.muted));
+      b.textContent = v.muted ? "Sound on" : "Sound off";
+      if (v.paused) v.play().catch(() => {});
+    });
+  }
 })();
